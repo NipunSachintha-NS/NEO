@@ -1,6 +1,7 @@
 import ExploreTools from "@/components/ExploreTools";
 import Hero from "@/components/Hero";
 import Navbar from "@/components/Navbar";
+import PremiumBanner from "@/components/PremiumBanner";
 import ToolCategories from "@/components/ToolCategories";
 
 export default function Home() {
@@ -11,6 +12,7 @@ export default function Home() {
         <Hero />
         <ToolCategories />
         <ExploreTools />
+        <PremiumBanner />
       </main>
     </>
   );
