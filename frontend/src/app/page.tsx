@@ -1,4 +1,5 @@
 import ExploreTools from "@/components/ExploreTools";
+import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
 import Navbar from "@/components/Navbar";
 import PremiumBanner from "@/components/PremiumBanner";
@@ -14,6 +15,7 @@ export default function Home() {
         <ExploreTools />
         <PremiumBanner />
       </main>
+      <Footer />
     </>
   );
 }
