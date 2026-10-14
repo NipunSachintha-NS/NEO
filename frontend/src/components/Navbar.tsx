@@ -25,7 +25,7 @@ const TOOL_GROUPS: Group[] = [
     title: "Convert to PDF",
     tools: [
       { label: "JPG to PDF" },
-      { label: "Word to PDF" },
+      { label: "Word to PDF", href: "/word-to-pdf" },
       { label: "PowerPoint to PDF", href: "/powerpoint-to-pdf" },
       { label: "Excel to PDF" },
     ],
