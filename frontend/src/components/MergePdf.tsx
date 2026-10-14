@@ -1,12 +1,15 @@
 "use client";
 
 import { useRef, useState, type ChangeEvent } from "react";
+import { PDFDocument } from "pdf-lib";
 
 type PdfItem = { id: string; file: File };
 
 export default function MergePdf() {
   const [items, setItems] = useState<PdfItem[]>([]);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [merging, setMerging] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   function handleAdd(e: ChangeEvent<HTMLInputElement>) {
@@ -36,8 +39,31 @@ export default function MergePdf() {
     });
   }
 
-  function handleMerge() {
-    // TODO: send `items` (in order) to the backend merge endpoint once it exists.
+  async function handleMerge() {
+    if (items.length < 2 || merging) return;
+    setMerging(true);
+    setError(null);
+    try {
+      const merged = await PDFDocument.create();
+      for (const { file } of items) {
+        const src = await PDFDocument.load(await file.arrayBuffer());
+        const pages = await merged.copyPages(src, src.getPageIndices());
+        pages.forEach((page) => merged.addPage(page));
+      }
+      const bytes = await merged.save();
+      const url = URL.createObjectURL(
+        new Blob([bytes as BlobPart], { type: "application/pdf" }),
+      );
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "merged.pdf";
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      setError("Could not merge these files. Make sure none are encrypted or corrupted.");
+    } finally {
+      setMerging(false);
+    }
   }
 
   return (
@@ -136,13 +162,18 @@ export default function MergePdf() {
         </p>
 
         <div className="mt-auto p-1.5 pt-10">
+          {error && (
+            <p role="alert" className="px-4 pb-3 text-sm text-red-300">
+              {error}
+            </p>
+          )}
           <button
             type="button"
             onClick={handleMerge}
-            disabled={items.length < 2}
+            disabled={items.length < 2 || merging}
             className="flex w-full items-center justify-center gap-6 rounded-full border border-[#d4e600] bg-gradient-to-r from-[#0da01a] via-[#6aa57a] to-[#1c1c1c] py-6 text-2xl text-white shadow-[0_3px_4px_rgba(212,230,0,0.35)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Merge PDF
+            {merging ? "Merging..." : "Merge PDF"}
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-black">
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M5 12h14M13 6l6 6-6 6" />
