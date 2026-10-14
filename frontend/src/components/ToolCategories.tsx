@@ -11,6 +11,8 @@ type Category = {
   icon: ReactNode;
   // When present, clicking the card expands it into a grid of these tools.
   tools?: SubTool[];
+  // "grid" = four tiles per row; "pair" = two per row, centered (for short lists).
+  toolsLayout?: "grid" | "pair";
 };
 
 // Tools without an href don't have a page yet.
@@ -23,6 +25,12 @@ const CONVERSION_TOOLS: SubTool[] = [
   { label: "PDF to Word", color: "#2b6cdf", href: "/pdf-to-word" },
   { label: "PDF to PowerPoint", color: "#e8553a" },
   { label: "PDF to Excel", color: "#1e9e4a" },
+];
+
+const MERGE_SPLIT_TOOLS: SubTool[] = [
+  { label: "Merge PDF", color: "#e8553a", href: "/merge-pdf" },
+  { label: "Split PDF", color: "#e8553a" },
+  { label: "Organize PDF", color: "#e8553a" },
 ];
 
 function ToolTileIcon({ color }: { color: string }) {
@@ -81,6 +89,8 @@ const CATEGORIES: Category[] = [
     title: "PDF Merging & Splitting",
     description:
       "Merge multiple files, split PDFs by pages, and extract only the parts you need",
+    tools: MERGE_SPLIT_TOOLS,
+    toolsLayout: "pair",
     icon: (
       <Icon>
         <circle cx="6" cy="6" r="3" />
@@ -217,12 +227,18 @@ export default function ToolCategories() {
               {c.tools && expanded && (
                 <div className="absolute inset-x-[-12%] bottom-0 z-20 rounded-lg border border-brand/70 bg-[#3a3a3a] px-5 pb-6 pt-5 text-center shadow-[0_2px_0_0_#c8e600]">
                   <h2 className="text-xs font-semibold text-white">{c.title}</h2>
-                  <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  <ul
+                    className={
+                      c.toolsLayout === "pair"
+                        ? "mx-auto mt-8 flex max-w-[11rem] flex-wrap justify-center gap-3"
+                        : "mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4"
+                    }
+                  >
                     {c.tools.map((t) => {
                       const tile =
-                        "flex h-16 flex-col items-center justify-center gap-1.5 rounded-md bg-[#1c1c1c] px-1 text-[8px] font-semibold text-white";
+                        "flex h-16 w-full flex-col items-center justify-center gap-1.5 rounded-md bg-[#1c1c1c] px-1 text-[8px] font-semibold text-white";
                       return (
-                        <li key={t.label}>
+                        <li key={t.label} className={c.toolsLayout === "pair" ? "w-20" : undefined}>
                           {t.href ? (
                             <Link
                               href={t.href}
