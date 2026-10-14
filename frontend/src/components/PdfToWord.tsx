@@ -1,5 +1,6 @@
 "use client";
 
+import { loadPdf } from "@/lib/loadPdf";
 import FileConverter from "./FileConverter";
 
 type Line = { y: number; text: string; size: number };
@@ -41,17 +42,10 @@ function groupLines(
 
 async function convertPdf(file: File): Promise<Blob> {
   // Heavy libraries are loaded on demand so they stay out of the initial bundle.
-  const [pdfjs, { Document, Packer, Paragraph, TextRun }] = await Promise.all([
-    import("pdfjs-dist"),
+  const [pdf, { Document, Packer, Paragraph, TextRun }] = await Promise.all([
+    loadPdf(file),
     import("docx"),
   ]);
-  pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-    "pdfjs-dist/build/pdf.worker.min.mjs",
-    import.meta.url,
-  ).toString();
-
-  const pdf = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) })
-    .promise;
 
   const paragraphs: InstanceType<typeof Paragraph>[] = [];
   let anyText = false;

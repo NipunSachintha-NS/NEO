@@ -83,6 +83,7 @@ export default function FileConverter({
       }
       setOutputs(results);
     } catch (err) {
+      console.error("Conversion failed:", err);
       results.forEach((o) => URL.revokeObjectURL(o.url));
       setError(errorMessage(err));
     } finally {
