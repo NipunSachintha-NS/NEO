@@ -1,10 +1,38 @@
-import type { ReactNode } from "react";
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+
+type SubTool = { label: string; color: string; href?: string };
 
 type Category = {
   title: string;
   description: string;
   icon: ReactNode;
+  // When present, clicking the card expands it into a grid of these tools.
+  tools?: SubTool[];
 };
+
+// Tools without an href don't have a page yet.
+const CONVERSION_TOOLS: SubTool[] = [
+  { label: "JPG to PDF", color: "#f5c518" },
+  { label: "Word to PDF", color: "#2b6cdf" },
+  { label: "PowerPoint to PDF", color: "#e8553a" },
+  { label: "Excel to PDF", color: "#1e9e4a" },
+  { label: "PDF to JPG", color: "#f5c518" },
+  { label: "PDF to Word", color: "#2b6cdf", href: "/pdf-to-word" },
+  { label: "PDF to PowerPoint", color: "#e8553a" },
+  { label: "PDF to Excel", color: "#1e9e4a" },
+];
+
+function ToolTileIcon({ color }: { color: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
+      <rect x="3" y="3" width="18" height="18" rx="3" fill={color} />
+      <path d="M7.5 9h9M7.5 12.5h9M7.5 16h5" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 function Icon({ children }: { children: ReactNode }) {
   return (
@@ -28,6 +56,7 @@ const CATEGORIES: Category[] = [
     title: "PDF Conversion Tools",
     description:
       "Easily convert between Word, Excel, PowerPoint, JPG, and PDF formats with high accuracy",
+    tools: CONVERSION_TOOLS,
     icon: (
       <Icon>
         <path d="M3 11V9a4 4 0 0 1 4-4h11" />
@@ -131,21 +160,95 @@ const CATEGORIES: Category[] = [
 ];
 
 export default function ToolCategories() {
+  const [openTitle, setOpenTitle] = useState<string | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!openTitle) return;
+    function onPointerDown(e: PointerEvent) {
+      if (!sectionRef.current?.contains(e.target as Node)) setOpenTitle(null);
+    }
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpenTitle(null);
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [openTitle]);
+
   return (
-    <section className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-8">
+    <section
+      ref={sectionRef}
+      className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-8"
+    >
       <ul className="grid grid-cols-1 gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-        {CATEGORIES.map((c) => (
-          <li
-            key={c.title}
-            className="flex h-44 flex-col items-center rounded-lg border border-brand/70 bg-[#0a0a0a] px-6 py-5 text-center shadow-[0_2px_0_0_#c8e600] transition-transform hover:-translate-y-1"
-          >
-            <h2 className="text-xs font-semibold text-white">{c.title}</h2>
-            <div className="mt-4 text-white">{c.icon}</div>
-            <p className="mt-4 text-[10px] leading-4 text-white/80">
-              {c.description}
-            </p>
-          </li>
-        ))}
+        {CATEGORIES.map((c) => {
+          const expanded = openTitle === c.title;
+          const cardClass =
+            "flex h-44 w-full flex-col items-center rounded-lg border border-brand/70 bg-[#0a0a0a] px-6 py-5 text-center shadow-[0_2px_0_0_#c8e600] transition-transform hover:-translate-y-1";
+          const content = (
+            <>
+              <h2 className="text-xs font-semibold text-white">{c.title}</h2>
+              <div className="mt-4 text-white">{c.icon}</div>
+              <p className="mt-4 text-[10px] leading-4 text-white/80">
+                {c.description}
+              </p>
+            </>
+          );
+
+          return (
+            <li key={c.title} className="relative">
+              {c.tools ? (
+                <button
+                  type="button"
+                  aria-expanded={expanded}
+                  onClick={() => setOpenTitle(expanded ? null : c.title)}
+                  className={cardClass}
+                >
+                  {content}
+                </button>
+              ) : (
+                <div className={cardClass}>{content}</div>
+              )}
+
+              {c.tools && expanded && (
+                <div className="absolute inset-x-[-12%] bottom-0 z-20 rounded-lg border border-brand/70 bg-[#3a3a3a] px-5 pb-6 pt-5 text-center shadow-[0_2px_0_0_#c8e600]">
+                  <h2 className="text-xs font-semibold text-white">{c.title}</h2>
+                  <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    {c.tools.map((t) => {
+                      const tile =
+                        "flex h-16 flex-col items-center justify-center gap-1.5 rounded-md bg-[#1c1c1c] px-1 text-[8px] font-semibold text-white";
+                      return (
+                        <li key={t.label}>
+                          {t.href ? (
+                            <Link
+                              href={t.href}
+                              className={`${tile} transition-colors hover:bg-black`}
+                            >
+                              <ToolTileIcon color={t.color} />
+                              {t.label}
+                            </Link>
+                          ) : (
+                            <span
+                              title="Coming soon"
+                              className={`${tile} cursor-not-allowed opacity-60`}
+                            >
+                              <ToolTileIcon color={t.color} />
+                              {t.label}
+                            </span>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
