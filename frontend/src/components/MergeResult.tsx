@@ -1,8 +1,9 @@
 "use client";
 
 type Props = {
-  downloadUrl: string;
-  fileName: string;
+  title: string;
+  buttonLabel: string;
+  downloads: { url: string; name: string }[];
   onBack: () => void;
   onDelete: () => void;
 };
@@ -10,11 +11,11 @@ type Props = {
 const iconButton =
   "flex h-10 w-10 items-center justify-center transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40";
 
-export default function MergeResult({ downloadUrl, fileName, onBack, onDelete }: Props) {
+export default function MergeResult({ title, buttonLabel, downloads, onBack, onDelete }: Props) {
   return (
     <main className="flex min-h-[calc(100vh-3.5rem)] flex-col items-center bg-black px-4 pt-16">
       <h1 className="text-center text-4xl font-semibold text-white sm:text-5xl">
-        PDFs have been merged!
+        {title}
       </h1>
 
       <div className="mt-24 flex flex-wrap items-center justify-center gap-5">
@@ -29,16 +30,23 @@ export default function MergeResult({ downloadUrl, fileName, onBack, onDelete }:
           </svg>
         </button>
 
-        <a
-          href={downloadUrl}
-          download={fileName}
-          className="flex h-[90px] w-[390px] max-w-full items-center justify-center gap-4 rounded-3xl border border-[#d4e600] bg-gradient-to-r from-[#0da01a] via-[#6aa57a] to-[#1c1c1c] text-2xl text-white shadow-[0_3px_4px_rgba(212,230,0,0.35)] transition-opacity hover:opacity-90"
-        >
-          <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M12 3v12M6 10l6 6 6-6M5 21h14" />
-          </svg>
-          Download merged PDF
-        </a>
+        <div className="flex flex-col gap-3">
+          {downloads.map(({ url, name }) => (
+            <a
+              key={url}
+              href={url}
+              download={name}
+              className="flex h-[90px] w-[390px] max-w-full items-center justify-center gap-4 rounded-3xl border border-[#d4e600] bg-gradient-to-r from-[#0da01a] via-[#6aa57a] to-[#1c1c1c] px-4 text-2xl text-white shadow-[0_3px_4px_rgba(212,230,0,0.35)] transition-opacity hover:opacity-90"
+            >
+              <svg viewBox="0 0 24 24" className="h-7 w-7 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 3v12M6 10l6 6 6-6M5 21h14" />
+              </svg>
+              <span className="truncate">
+                {downloads.length === 1 ? buttonLabel : `Download ${name}`}
+              </span>
+            </a>
+          ))}
+        </div>
 
         {/* Share / save options */}
         <div className="grid grid-cols-2 gap-x-5 gap-y-2">

@@ -76,8 +76,9 @@ export default function MergePdf() {
   if (resultUrl) {
     return (
       <MergeResult
-        downloadUrl={resultUrl}
-        fileName="merged.pdf"
+        title="PDFs have been merged!"
+        buttonLabel="Download merged PDF"
+        downloads={[{ url: resultUrl, name: "merged.pdf" }]}
         onBack={clearResult}
         onDelete={handleDelete}
       />
