@@ -2,12 +2,14 @@
 
 import { useRef, useState, type ChangeEvent } from "react";
 import { PDFDocument } from "pdf-lib";
+import MergeResult from "./MergeResult";
 
 type PdfItem = { id: string; file: File };
 
 export default function MergePdf() {
   const [items, setItems] = useState<PdfItem[]>([]);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [resultUrl, setResultUrl] = useState<string | null>(null);
   const [merging, setMerging] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -39,6 +41,16 @@ export default function MergePdf() {
     });
   }
 
+  function clearResult() {
+    if (resultUrl) URL.revokeObjectURL(resultUrl);
+    setResultUrl(null);
+  }
+
+  function handleDelete() {
+    clearResult();
+    setItems([]);
+  }
+
   async function handleMerge() {
     if (items.length < 2 || merging) return;
     setMerging(true);
@@ -51,19 +63,25 @@ export default function MergePdf() {
         pages.forEach((page) => merged.addPage(page));
       }
       const bytes = await merged.save();
-      const url = URL.createObjectURL(
-        new Blob([bytes as BlobPart], { type: "application/pdf" }),
+      setResultUrl(
+        URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/pdf" })),
       );
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "merged.pdf";
-      a.click();
-      URL.revokeObjectURL(url);
     } catch {
       setError("Could not merge these files. Make sure none are encrypted or corrupted.");
     } finally {
       setMerging(false);
     }
+  }
+
+  if (resultUrl) {
+    return (
+      <MergeResult
+        downloadUrl={resultUrl}
+        fileName="merged.pdf"
+        onBack={clearResult}
+        onDelete={handleDelete}
+      />
+    );
   }
 
   return (
