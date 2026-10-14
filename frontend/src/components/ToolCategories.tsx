@@ -33,6 +33,13 @@ const MERGE_SPLIT_TOOLS: SubTool[] = [
   { label: "Organize PDF", color: "#e8553a" },
 ];
 
+const EDITING_TOOLS: SubTool[] = [
+  { label: "Rotate PDF", color: "#c2468f" },
+  { label: "Add Page Numbers", color: "#c2468f" },
+  { label: "Crop PDF", color: "#c2468f" },
+  { label: "Edit PDF", color: "#c2468f", href: "/edit-pdf" },
+];
+
 function ToolTileIcon({ color }: { color: string }) {
   return (
     <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
@@ -78,6 +85,8 @@ const CATEGORIES: Category[] = [
     title: "PDF Editing Tools",
     description:
       "Edit text and images, highlight, annotate, and fill & sign directly within your PDFs",
+    tools: EDITING_TOOLS,
+    toolsLayout: "pair",
     icon: (
       <Icon>
         <path d="M12 20h9" />
