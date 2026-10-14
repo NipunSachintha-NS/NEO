@@ -24,7 +24,7 @@ const CONVERSION_TOOLS: SubTool[] = [
   { label: "PDF to JPG", color: "#f5c518", href: "/pdf-to-jpg" },
   { label: "PDF to Word", color: "#2b6cdf", href: "/pdf-to-word" },
   { label: "PDF to PowerPoint", color: "#e8553a", href: "/pdf-to-powerpoint" },
-  { label: "PDF to Excel", color: "#1e9e4a" },
+  { label: "PDF to Excel", color: "#1e9e4a", href: "/pdf-to-excel" },
 ];
 
 const MERGE_SPLIT_TOOLS: SubTool[] = [
