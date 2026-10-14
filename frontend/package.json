@@ -18,7 +18,8 @@
     "pdfjs-dist": "^6.4.299",
     "pptx-preview": "^1.0.7",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "read-excel-file": "^9.3.12"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",

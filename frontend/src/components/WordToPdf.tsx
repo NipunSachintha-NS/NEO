@@ -1,5 +1,6 @@
 "use client";
 
+import { renderToCanvas } from "@/lib/renderCanvas";
 import FileConverter from "./FileConverter";
 
 const isDocx = (f: File) => f.name.toLowerCase().endsWith(".docx");
@@ -13,9 +14,8 @@ const CONTENT_H = PAGE_H - MARGIN * 2;
 
 async function convertDocx(file: File): Promise<Blob> {
   // Heavy libraries are loaded on demand so they stay out of the initial bundle.
-  const [{ default: mammoth }, { default: html2canvas }, { jsPDF }] = await Promise.all([
+  const [{ default: mammoth }, { jsPDF }] = await Promise.all([
     import("mammoth"),
-    import("html2canvas"),
     import("jspdf"),
   ]);
   const { value: html } = await mammoth.convertToHtml({
@@ -54,7 +54,7 @@ async function convertDocx(file: File): Promise<Blob> {
     });
     for (let i = 0; i < pageCount; i++) {
       // Render one page-sized slice at a time to stay under canvas size limits.
-      const canvas = await html2canvas(content, {
+      const canvas = await renderToCanvas(content, {
         scale: 2,
         useCORS: true,
         backgroundColor: "#ffffff",

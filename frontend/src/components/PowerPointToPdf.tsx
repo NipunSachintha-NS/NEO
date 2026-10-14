@@ -1,5 +1,6 @@
 "use client";
 
+import { renderToCanvas } from "@/lib/renderCanvas";
 import FileConverter from "./FileConverter";
 
 class NoSlidesError extends Error {}
@@ -8,9 +9,8 @@ const isPptx = (f: File) => f.name.toLowerCase().endsWith(".pptx");
 
 async function convertPptx(file: File): Promise<Blob> {
   // Heavy libraries are loaded on demand so they stay out of the initial bundle.
-  const [{ init }, { default: html2canvas }, { jsPDF }] = await Promise.all([
+  const [{ init }, { jsPDF }] = await Promise.all([
     import("pptx-preview"),
-    import("html2canvas"),
     import("jspdf"),
   ]);
 
@@ -28,7 +28,7 @@ async function convertPptx(file: File): Promise<Blob> {
 
     let pdf: InstanceType<typeof jsPDF> | null = null;
     for (const slide of slides) {
-      const canvas = await html2canvas(slide, {
+      const canvas = await renderToCanvas(slide, {
         scale: 2,
         useCORS: true,
         backgroundColor: "#ffffff",

@@ -20,7 +20,7 @@ const CONVERSION_TOOLS: SubTool[] = [
   { label: "JPG to PDF", color: "#f5c518" },
   { label: "Word to PDF", color: "#2b6cdf", href: "/word-to-pdf" },
   { label: "PowerPoint to PDF", color: "#e8553a", href: "/powerpoint-to-pdf" },
-  { label: "Excel to PDF", color: "#1e9e4a" },
+  { label: "Excel to PDF", color: "#1e9e4a", href: "/excel-to-pdf" },
   { label: "PDF to JPG", color: "#f5c518" },
   { label: "PDF to Word", color: "#2b6cdf", href: "/pdf-to-word" },
   { label: "PDF to PowerPoint", color: "#e8553a" },
