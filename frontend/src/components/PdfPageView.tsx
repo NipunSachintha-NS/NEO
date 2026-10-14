@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
+import { useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import type { loadPdf } from "@/lib/loadPdf";
+import { usePageCanvas } from "@/lib/usePageCanvas";
 import {
   BASELINE,
   HIGHLIGHT_COLOR,
@@ -63,59 +64,17 @@ export default function PdfPageView({
   onPatch,
   onSelect,
 }: Props) {
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const gesture = useRef<Gesture | null>(null);
   // Enter commits the text and unmounts the input, whose blur must not commit again.
   const textDone = useRef(false);
-  const [visible, setVisible] = useState(false);
   const [draft, setDraftState] = useState<Draft | null>(null);
   // The in-progress shape is mirrored in a ref so pointer-up never reads stale state.
   const draftRef = useRef<Draft | null>(null);
   const [textDraft, setTextDraft] = useState<{ x: number; y: number; scale: number } | null>(null);
 
-  // Render the page only once it is near the viewport.
-  useEffect(() => {
-    const el = wrapRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          io.disconnect();
-        }
-      },
-      { rootMargin: "800px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!visible) return;
-    let cancelled = false;
-    let task: { cancel: () => void; promise: Promise<unknown> } | null = null;
-    (async () => {
-      const page = await pdf.getPage(pageNumber);
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      // rotation: 0 shows the page unrotated so edits line up with PDF coordinates.
-      const viewport = page.getViewport({ scale: DISPLAY_SCALE * dpr, rotation: 0 });
-      const canvas = canvasRef.current;
-      if (!canvas || cancelled) return;
-      canvas.width = Math.ceil(viewport.width);
-      canvas.height = Math.ceil(viewport.height);
-      const ctx = canvas.getContext("2d")!;
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      task = page.render({ canvas, canvasContext: ctx, viewport });
-      await task.promise.catch(() => {});
-    })();
-    return () => {
-      cancelled = true;
-      task?.cancel();
-    };
-  }, [visible, pdf, pageNumber]);
+  // rotation 0 shows the page unrotated so edits line up with PDF coordinates.
+  const { wrapRef, canvasRef } = usePageCanvas(pdf, pageNumber, DISPLAY_SCALE, 0);
 
   function setDraft(d: Draft | null) {
     draftRef.current = d;
