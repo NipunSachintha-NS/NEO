@@ -18,6 +18,8 @@ type Props = {
   // Convert each file to its own output...
   convert?: (file: File) => Promise<Blob>;
   outputExt?: string;
+  // Overrides outputExt when the output name depends on what was produced.
+  outputName?: (file: File, blob: Blob) => string;
   // ...or combine all files, in the order shown, into a single output.
   convertAll?: (files: File[]) => Promise<Blob>;
   combinedName?: string;
@@ -38,6 +40,7 @@ export default function FileConverter({
   actionLabel,
   convert,
   outputExt = "",
+  outputName,
   convertAll,
   combinedName = "combined.pdf",
   panelHint,
@@ -123,7 +126,9 @@ export default function FileConverter({
           const blob = await convert(file);
           results.push({
             url: URL.createObjectURL(blob),
-            name: file.name.replace(/\.[^.]+$/, "") + outputExt,
+            name: outputName
+              ? outputName(file, blob)
+              : file.name.replace(/\.[^.]+$/, "") + outputExt,
           });
         }
       }
