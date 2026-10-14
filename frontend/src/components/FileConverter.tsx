@@ -1,9 +1,9 @@
 "use client";
 
-import { useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import MergeResult from "./MergeResult";
 
-type Item = { id: string; file: File };
+type Item = { id: string; file: File; preview?: string };
 type Output = { url: string; name: string };
 
 type Props = {
@@ -15,8 +15,13 @@ type Props = {
   invalidMessage: string;
   addLabel: string;
   actionLabel: string;
-  convert: (file: File) => Promise<Blob>;
-  outputExt: string;
+  // Convert each file to its own output...
+  convert?: (file: File) => Promise<Blob>;
+  outputExt?: string;
+  // ...or combine all files, in the order shown, into a single output.
+  convertAll?: (files: File[]) => Promise<Blob>;
+  combinedName?: string;
+  panelHint?: string;
   resultTitle: string;
   resultButtonLabel: string;
   errorMessage: (err: unknown) => string;
@@ -32,7 +37,10 @@ export default function FileConverter({
   addLabel,
   actionLabel,
   convert,
-  outputExt,
+  outputExt = "",
+  convertAll,
+  combinedName = "combined.pdf",
+  panelHint,
   resultTitle,
   resultButtonLabel,
   errorMessage,
@@ -41,7 +49,19 @@ export default function FileConverter({
   const [outputs, setOutputs] = useState<Output[] | null>(null);
   const [converting, setConverting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const itemsRef = useRef<Item[]>([]);
+
+  useEffect(() => {
+    itemsRef.current = items;
+  }, [items]);
+
+  // Release thumbnail object URLs when leaving the page.
+  useEffect(
+    () => () => itemsRef.current.forEach((i) => i.preview && URL.revokeObjectURL(i.preview)),
+    [],
+  );
 
   function handleAdd(e: ChangeEvent<HTMLInputElement>) {
     const all = Array.from(e.target.files ?? []);
@@ -49,13 +69,33 @@ export default function FileConverter({
     setError(picked.length < all.length ? invalidMessage : null);
     setItems((prev) => [
       ...prev,
-      ...picked.map((file) => ({ id: crypto.randomUUID(), file })),
+      ...picked.map((file) => ({
+        id: crypto.randomUUID(),
+        file,
+        // Some systems report an empty type, so fall back to the extension.
+        preview:
+          file.type.startsWith("image/") || /\.(jpe?g|png|gif|webp)$/i.test(file.name)
+            ? URL.createObjectURL(file)
+            : undefined,
+      })),
     ]);
     e.target.value = "";
   }
 
   function removeItem(id: string) {
+    const removed = items.find((i) => i.id === id);
+    if (removed?.preview) URL.revokeObjectURL(removed.preview);
     setItems((prev) => prev.filter((i) => i.id !== id));
+  }
+
+  function moveItem(from: number, to: number) {
+    if (from === to) return;
+    setItems((prev) => {
+      const next = [...prev];
+      const [moved] = next.splice(from, 1);
+      next.splice(to, 0, moved);
+      return next;
+    });
   }
 
   function clearOutputs() {
@@ -65,6 +105,7 @@ export default function FileConverter({
 
   function handleDelete() {
     clearOutputs();
+    items.forEach((i) => i.preview && URL.revokeObjectURL(i.preview));
     setItems([]);
   }
 
@@ -74,12 +115,17 @@ export default function FileConverter({
     setError(null);
     const results: Output[] = [];
     try {
-      for (const { file } of items) {
-        const blob = await convert(file);
-        results.push({
-          url: URL.createObjectURL(blob),
-          name: file.name.replace(/\.[^.]+$/, "") + outputExt,
-        });
+      if (convertAll) {
+        const blob = await convertAll(items.map((i) => i.file));
+        results.push({ url: URL.createObjectURL(blob), name: combinedName });
+      } else if (convert) {
+        for (const { file } of items) {
+          const blob = await convert(file);
+          results.push({
+            url: URL.createObjectURL(blob),
+            name: file.name.replace(/\.[^.]+$/, "") + outputExt,
+          });
+        }
       }
       setOutputs(results);
     } catch (err) {
@@ -130,10 +176,20 @@ export default function FileConverter({
         ) : (
           <div className="flex items-start gap-6">
             <ul className="flex flex-1 flex-wrap justify-center gap-5 pt-8">
-              {items.map((item) => (
+              {items.map((item, i) => (
                 <li
                   key={item.id}
-                  className="relative flex h-[420px] w-[344px] max-w-full flex-col items-center justify-between rounded-2xl bg-neutral-500 px-4 pb-4 pt-24"
+                  draggable={!!convertAll}
+                  onDragStart={() => setDragIndex(i)}
+                  onDragOver={(e) => convertAll && e.preventDefault()}
+                  onDrop={() => {
+                    if (dragIndex !== null) moveItem(dragIndex, i);
+                    setDragIndex(null);
+                  }}
+                  onDragEnd={() => setDragIndex(null)}
+                  className={`relative flex h-[420px] w-[344px] max-w-full flex-col items-center justify-between rounded-2xl bg-neutral-500 px-4 pb-4 pt-24 ${
+                    convertAll ? "cursor-grab active:cursor-grabbing" : ""
+                  } ${dragIndex === i ? "opacity-50" : ""}`}
                 >
                   <button
                     type="button"
@@ -145,7 +201,18 @@ export default function FileConverter({
                       <path d="M6 6l12 12M18 6 6 18" />
                     </svg>
                   </button>
-                  <div className="h-56 w-44 bg-white shadow-md" aria-hidden="true" />
+                  {item.preview ? (
+                    // Blob URLs can't go through next/image.
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={item.preview}
+                      alt=""
+                      draggable={false}
+                      className="h-56 w-44 bg-white object-contain shadow-md"
+                    />
+                  ) : (
+                    <div className="h-56 w-44 bg-white shadow-md" aria-hidden="true" />
+                  )}
                   <span className="max-w-full truncate text-lg text-black" title={item.file.name}>
                     {item.file.name}
                   </span>
@@ -179,6 +246,9 @@ export default function FileConverter({
         <h1 className="border-b border-white/60 py-3 text-center text-4xl font-semibold text-white">
           {title}
         </h1>
+        {panelHint && (
+          <p className="px-6 pt-8 text-lg leading-8 text-white">{panelHint}</p>
+        )}
 
         <div className="mt-auto p-1.5 pt-10">
           {error && (
