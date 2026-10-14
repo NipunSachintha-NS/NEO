@@ -43,7 +43,7 @@ const TOOL_GROUPS: Group[] = [
     title: "Edit PDF",
     tools: [
       { label: "Rotate PDF" },
-      { label: "Add page numbers" },
+      { label: "Add page numbers", href: "/add-page-numbers" },
       { label: "Add watermark" },
       { label: "Crop PDF" },
       { label: "Edit PDF", href: "/edit-pdf" },

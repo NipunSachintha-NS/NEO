@@ -35,7 +35,7 @@ const MERGE_SPLIT_TOOLS: SubTool[] = [
 
 const EDITING_TOOLS: SubTool[] = [
   { label: "Rotate PDF", color: "#c2468f" },
-  { label: "Add Page Numbers", color: "#c2468f" },
+  { label: "Add Page Numbers", color: "#c2468f", href: "/add-page-numbers" },
   { label: "Crop PDF", color: "#c2468f" },
   { label: "Edit PDF", color: "#c2468f", href: "/edit-pdf" },
 ];

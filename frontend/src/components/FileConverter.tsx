@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import MergeResult from "./MergeResult";
 
 type Item = { id: string; file: File; preview?: string };
@@ -24,6 +24,8 @@ type Props = {
   convertAll?: (files: File[]) => Promise<Blob>;
   combinedName?: string;
   panelHint?: string;
+  // Extra controls (options) shown in the right panel above the action button.
+  panelContent?: ReactNode;
   resultTitle: string;
   resultButtonLabel: string;
   errorMessage: (err: unknown) => string;
@@ -44,6 +46,7 @@ export default function FileConverter({
   convertAll,
   combinedName = "combined.pdf",
   panelHint,
+  panelContent,
   resultTitle,
   resultButtonLabel,
   errorMessage,
@@ -253,6 +256,9 @@ export default function FileConverter({
         </h1>
         {panelHint && (
           <p className="px-6 pt-8 text-lg leading-8 text-white">{panelHint}</p>
+        )}
+        {panelContent && (
+          <div className="space-y-6 overflow-y-auto px-6 pt-6">{panelContent}</div>
         )}
 
         <div className="mt-auto p-1.5 pt-10">
