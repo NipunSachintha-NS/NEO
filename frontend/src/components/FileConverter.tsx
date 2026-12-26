@@ -5,6 +5,7 @@ import MergeResult from "./MergeResult";
 
 type Item = { id: string; file: File; preview?: string };
 type Output = { url: string; name: string };
+export type ConversionResult = { file: File; blob: Blob };
 
 type Props = {
   title: string;
@@ -26,7 +27,8 @@ type Props = {
   panelHint?: string;
   // Extra controls (options) shown in the right panel above the action button.
   panelContent?: ReactNode;
-  resultTitle: string;
+  // A function can describe what was produced, e.g. how much smaller the files got.
+  resultTitle: string | ((results: ConversionResult[]) => string);
   resultButtonLabel: string;
   errorMessage: (err: unknown) => string;
 };
@@ -53,6 +55,7 @@ export default function FileConverter({
 }: Props) {
   const [items, setItems] = useState<Item[]>([]);
   const [outputs, setOutputs] = useState<Output[] | null>(null);
+  const [resultHeading, setResultHeading] = useState("");
   const [converting, setConverting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
@@ -120,6 +123,7 @@ export default function FileConverter({
     setConverting(true);
     setError(null);
     const results: Output[] = [];
+    const produced: ConversionResult[] = [];
     try {
       if (convertAll) {
         const blob = await convertAll(items.map((i) => i.file));
@@ -127,6 +131,7 @@ export default function FileConverter({
       } else if (convert) {
         for (const { file } of items) {
           const blob = await convert(file);
+          produced.push({ file, blob });
           results.push({
             url: URL.createObjectURL(blob),
             name: outputName
@@ -135,6 +140,7 @@ export default function FileConverter({
           });
         }
       }
+      setResultHeading(typeof resultTitle === "function" ? resultTitle(produced) : resultTitle);
       setOutputs(results);
     } catch (err) {
       console.error("Conversion failed:", err);
@@ -148,7 +154,7 @@ export default function FileConverter({
   if (outputs) {
     return (
       <MergeResult
-        title={resultTitle}
+        title={resultHeading}
         buttonLabel={resultButtonLabel}
         downloads={outputs}
         onBack={clearOutputs}
