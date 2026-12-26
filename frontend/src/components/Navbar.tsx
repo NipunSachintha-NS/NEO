@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { apiFetch } from "@/lib/api";
+import { logout, type User } from "@/lib/auth";
 
 type Tool = { label: string; href?: string };
 type Group = { title: string; tools: Tool[] };
@@ -66,7 +68,13 @@ function ToolIcon() {
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  // undefined until we know whether someone is logged in.
+  const [user, setUser] = useState<User | null>();
   const headerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    apiFetch<User>("/auth/me").then(setUser, () => setUser(null));
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -125,18 +133,36 @@ export default function Navbar() {
 
         {/* Right: auth buttons + apps icon */}
         <div className="flex items-center gap-3 sm:gap-4">
-          <Link
-            href="/login"
-            className="rounded-full border border-brand px-7 py-0.5 text-[10px] font-medium tracking-wide text-white transition-colors hover:bg-brand hover:text-black"
-          >
-            LOGIN
-          </Link>
-          <Link
-            href="/signup"
-            className="rounded-full border border-brand px-7 py-0.5 text-[10px] font-medium tracking-wide text-white transition-colors hover:bg-brand hover:text-black"
-          >
-            SIGN UP
-          </Link>
+          {user && (
+            <>
+              <span className="max-w-32 truncate text-[11px] text-white" title={user.email}>
+                {user.name}
+              </span>
+              <button
+                type="button"
+                onClick={() => logout().catch(() => alert("Could not log out. Please try again."))}
+                className="rounded-full border border-brand px-7 py-0.5 text-[10px] font-medium tracking-wide text-white transition-colors hover:bg-brand hover:text-black"
+              >
+                LOGOUT
+              </button>
+            </>
+          )}
+          {user === null && (
+            <>
+              <Link
+                href="/login"
+                className="rounded-full border border-brand px-7 py-0.5 text-[10px] font-medium tracking-wide text-white transition-colors hover:bg-brand hover:text-black"
+              >
+                LOGIN
+              </Link>
+              <Link
+                href="/signup"
+                className="rounded-full border border-brand px-7 py-0.5 text-[10px] font-medium tracking-wide text-white transition-colors hover:bg-brand hover:text-black"
+              >
+                SIGN UP
+              </Link>
+            </>
+          )}
           <button
             type="button"
             aria-label="Apps"

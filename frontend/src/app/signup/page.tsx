@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import AuthShell from "@/components/AuthShell";
+import AuthSwitchLink from "@/components/AuthSwitchLink";
 import SignupForm from "@/components/SignupForm";
 
 export const metadata: Metadata = {
@@ -17,9 +18,7 @@ export default function SignupPage() {
       <div className="mt-8 space-y-1 text-center text-sm text-neutral-500">
         <p>
           Already member?{" "}
-          <Link href="/login" className="text-brand underline">
-            Log in
-          </Link>
+          <AuthSwitchLink href="/login">Log in</AuthSwitchLink>
         </p>
         <p>
           By creating an account, you agree to NeoConvert{" "}
