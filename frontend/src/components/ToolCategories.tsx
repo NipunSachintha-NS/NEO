@@ -15,7 +15,7 @@ type Category = {
   toolsLayout?: "grid" | "pair";
 };
 
-// Tools without an href don't have a page yet.
+// Tools without an href are shown greyed out as "coming soon".
 const CONVERSION_TOOLS: SubTool[] = [
   { label: "JPG to PDF", color: "#f5c518", href: "/jpg-to-pdf" },
   { label: "Word to PDF", color: "#2b6cdf", href: "/word-to-pdf" },
@@ -29,15 +29,32 @@ const CONVERSION_TOOLS: SubTool[] = [
 
 const MERGE_SPLIT_TOOLS: SubTool[] = [
   { label: "Merge PDF", color: "#e8553a", href: "/merge-pdf" },
-  { label: "Split PDF", color: "#e8553a" },
-  { label: "Organize PDF", color: "#e8553a" },
+  { label: "Split PDF", color: "#e8553a", href: "/split-pdf" },
+  { label: "Organize PDF", color: "#e8553a", href: "/organize-pdf" },
 ];
 
 const EDITING_TOOLS: SubTool[] = [
-  { label: "Rotate PDF", color: "#c2468f" },
+  { label: "Rotate PDF", color: "#c2468f", href: "/rotate-pdf" },
   { label: "Add Page Numbers", color: "#c2468f", href: "/add-page-numbers" },
   { label: "Crop PDF", color: "#c2468f", href: "/crop-pdf" },
   { label: "Edit PDF", color: "#c2468f", href: "/edit-pdf" },
+];
+
+const SECURITY_TOOLS: SubTool[] = [
+  { label: "Protect PDF", color: "#3b82f6", href: "/protect-pdf" },
+  { label: "Unlock PDF", color: "#3b82f6", href: "/unlock-pdf" },
+  { label: "Add Watermark", color: "#3b82f6", href: "/add-watermark" },
+  { label: "Redact PDF", color: "#3b82f6", href: "/redact-pdf" },
+];
+
+const OPTIMIZATION_TOOLS: SubTool[] = [
+  { label: "Compress PDF", color: "#16a34a", href: "/compress-pdf" },
+  { label: "Repair PDF", color: "#16a34a", href: "/repair-pdf" },
+];
+
+const SMART_TOOLS: SubTool[] = [
+  { label: "OCR PDF", color: "#a855f7", href: "/ocr-pdf" },
+  { label: "Scan to PDF", color: "#a855f7", href: "/scan-pdf" },
 ];
 
 function ToolTileIcon({ color }: { color: string }) {
@@ -114,6 +131,8 @@ const CATEGORIES: Category[] = [
     title: "PDF Security Tools",
     description:
       "Protect your PDFs with passwords, remove restrictions, add watermarks, and redact sensitive info",
+    tools: SECURITY_TOOLS,
+    toolsLayout: "pair",
     icon: (
       <Icon>
         <rect x="4" y="11" width="16" height="10" rx="2" />
@@ -125,6 +144,8 @@ const CATEGORIES: Category[] = [
     title: "PDF Optimization",
     description:
       "Compress files, flatten forms, and reduce PDF sizes without losing quality",
+    tools: OPTIMIZATION_TOOLS,
+    toolsLayout: "pair",
     icon: (
       <Icon>
         <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z" />
@@ -137,6 +158,8 @@ const CATEGORIES: Category[] = [
     title: "AI & Smart Tools",
     description:
       "Use OCR to extract text from scans, auto-translate, summarize, and smart-format documents",
+    tools: SMART_TOOLS,
+    toolsLayout: "pair",
     icon: (
       <Icon>
         <path d="M12 3a6 6 0 0 0-6 6c0 2 1 3.5 2 4.5V17a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-3.5c1-1 2-2.5 2-4.5a6 6 0 0 0-6-6Z" />

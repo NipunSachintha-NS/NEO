@@ -8,20 +8,20 @@ import { logout, type User } from "@/lib/auth";
 type Tool = { label: string; href?: string };
 type Group = { title: string; tools: Tool[] };
 
-// Tools without an href don't have a page yet.
+// Tools without an href are shown greyed out as "coming soon".
 const TOOL_GROUPS: Group[] = [
   {
     title: "Organize PDF",
     tools: [
       { label: "Merge PDF", href: "/merge-pdf" },
-      { label: "Split PDF" },
-      { label: "Organize PDF" },
-      { label: "Scan PDF" },
+      { label: "Split PDF", href: "/split-pdf" },
+      { label: "Organize PDF", href: "/organize-pdf" },
+      { label: "Scan PDF", href: "/scan-pdf" },
     ],
   },
   {
     title: "Optimize PDF",
-    tools: [{ label: "Compress PDF" }, { label: "Repair PDF" }, { label: "OCR PDF" }],
+    tools: [{ label: "Compress PDF", href: "/compress-pdf" }, { label: "Repair PDF", href: "/repair-pdf" }, { label: "OCR PDF", href: "/ocr-pdf" }],
   },
   {
     title: "Convert to PDF",
@@ -44,16 +44,16 @@ const TOOL_GROUPS: Group[] = [
   {
     title: "Edit PDF",
     tools: [
-      { label: "Rotate PDF" },
+      { label: "Rotate PDF", href: "/rotate-pdf" },
       { label: "Add page numbers", href: "/add-page-numbers" },
-      { label: "Add watermark" },
+      { label: "Add watermark", href: "/add-watermark" },
       { label: "Crop PDF", href: "/crop-pdf" },
       { label: "Edit PDF", href: "/edit-pdf" },
     ],
   },
   {
     title: "PDF Security",
-    tools: [{ label: "Unlock PDF" }, { label: "Protect PDF" }, { label: "Redact PDF" }],
+    tools: [{ label: "Unlock PDF", href: "/unlock-pdf" }, { label: "Protect PDF", href: "/protect-pdf" }, { label: "Redact PDF", href: "/redact-pdf" }],
   },
 ];
 
