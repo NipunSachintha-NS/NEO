@@ -39,48 +39,18 @@ cd NEO
 npm run install:all                   # installs the frontend and the backend
 ```
 
-### 1. Backend (NestJS)
+### 1. Backend 
 ```sh
 npm run dev:backend                   # http://localhost:4000/api
 ```
 Accounts are saved in `backend/data/neo.db`, which is created on first start.
 
-### 2. Frontend (Next.js)
+### 2. Frontend 
 In a second terminal, from the repository folder:
 ```sh
 npm run dev:frontend                  # http://localhost:3000
 ```
 Open http://localhost:3000, create an account, and pick a tool. Both servers must be running, because login goes through the backend.
-
-### Settings (optional)
-The defaults work for local development. To change them, set these environment variables:
-
-| Variable | App | Default | Purpose |
-|----------|-----|---------|---------|
-| `PORT` | backend | `4000` | Port the backend listens on |
-| `FRONTEND_URL` | backend | `http://localhost:3000` | Frontend address allowed by CORS |
-| `DATABASE_PATH` | backend | `data/neo.db` | SQLite file for accounts |
-| `BACKEND_URL` | frontend | `http://localhost:4000/api` | Where the frontend sends `/api` requests |
-
-The backend reads them from the environment only. The frontend also reads `frontend/.env.local`.
-
-## 🧪 Tests
-```sh
-cd backend
-npm test                              # unit tests
-npm run test:e2e                      # API tests, including signup and login
-cd ../frontend
-npm run lint
-```
-
-## 🚢 Production Build
-```sh
-npm run build:backend
-npm run build:frontend                # set BACKEND_URL first if the backend isn't on localhost:4000
-npm run start:prod --prefix backend
-npm start --prefix frontend           # http://localhost:3000
-```
-Set `NODE_ENV=production` for the backend when the site is served over HTTPS. The session cookie is then sent over HTTPS only.
 
 ## 📁 Project Structure
 ```
@@ -96,8 +66,5 @@ NEO/
 │   └── test/              API tests
 └── package.json           scripts that run both apps
 ```
-
-## 🗺️ Coming Next
-Document utilities, cloud storage (Google Drive, Dropbox and OneDrive), and e-sign forms with approval workflows.
 
 ## Thank you for visiting the repository! Feel free to explore and share feedback 🌟
